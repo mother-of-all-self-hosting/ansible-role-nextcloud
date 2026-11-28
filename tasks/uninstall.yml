@@ -88,6 +88,7 @@
               {{ nextcloud_container_network }}
           register: nextcloud_network_deletion_result
           changed_when: nextcloud_container_network in nextcloud_network_deletion_result.stdout
+          failed_when: nextcloud_network_deletion_result.rc != 0 and 'not found' not in nextcloud_network_deletion_result.stderr
 
 - name: Check existence of Nextcloud local data path
   ansible.builtin.stat:
