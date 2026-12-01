@@ -199,6 +199,9 @@
         ]
       }}
 
+- name: Determine whether Nextcloud container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Nextcloud needs a restart
   ansible.builtin.set_fact:
     nextcloud_restart_necessary: >-
@@ -211,4 +214,5 @@
         or nextcloud_network_creation_result_ansible_module.changed | default(false)
         or nextcloud_network_creation_result_command.changed | default(false)
         or nextcloud_systemd_services_result.changed | default(false)
+        or nextcloud_container_stale | bool
       }}
