@@ -49,6 +49,10 @@ Currently these testing scenarios are available:
 
 Tests a standard Nextcloud installation.
 
+### `default-stale-container`
+
+Tests that Nextcloud is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ### `default-valkey`
 
 Tests a standard Nextcloud installation with the Valkey cache adapter.
