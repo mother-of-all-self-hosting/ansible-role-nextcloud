@@ -14,7 +14,7 @@
 
 - name: Inspect Nextcloud container
   ansible.builtin.command:
-    cmd: "{{ devture_systemd_docker_base_host_command_docker }} inspect --type=container {{ nextcloud_identifier }}"
+    cmd: "{{ devture_systemd_docker_base_host_command_docker }} inspect --type=container {{ nextcloud_identifier }}-server"
   register: nextcloud_container_staleness_container_inspect_result
   changed_when: false
   failed_when: false
