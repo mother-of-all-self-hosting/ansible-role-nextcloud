@@ -43,7 +43,7 @@
     - name: Inspect Nextcloud container image
       vars:
         # The same image that the systemd service creates the container from.
-        image: "{{ nextcloud_container_image }}"
+        image: "{{ nextcloud_container_image_final }}"
       ansible.builtin.command:
         cmd: "{{ devture_systemd_docker_base_host_command_docker }} image inspect --format={{ '{{' }}.Id{{ '}}' }} {{ image }}"
       register: nextcloud_container_staleness_image_inspect_result
