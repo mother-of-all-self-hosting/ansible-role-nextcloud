@@ -39,6 +39,7 @@
       --user={{ nextcloud_uid }}:{{ nextcloud_gid }}
       {{ nextcloud_identifier }}-server
       php /var/www/html/occ --no-warnings config:app:set eurooffice {{ item.key }} --value="{{ item.value }}"
+  no_log: "{{ item.key == 'jwt_secret' }}"
   with_items:
     - key: DocumentServerUrl
       value: "{{ nextcloud_app_eurooffice_documentserverurl }}"
