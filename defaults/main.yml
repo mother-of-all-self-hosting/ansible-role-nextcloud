@@ -211,7 +211,7 @@ nextcloud_container_labels_traefik_http_middlewares_default: |
       'name': (nextcloud_identifier + '-slashless-redirect'),
       'type': 'redirectregex',
       'config': {
-        'regex': '^(' + nextcloud_container_labels_traefik_path_prefix | quote + ')$',
+        'regex': '^(https?://[^/]+' + nextcloud_container_labels_traefik_path_prefix | regex_escape + ')$',
         'replacement': '${1}/',
       },
     }] if nextcloud_container_labels_traefik_path_prefix != '/' else [])
