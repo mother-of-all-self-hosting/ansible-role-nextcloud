@@ -51,7 +51,7 @@ Tests a standard Nextcloud installation.
 
 ### `default-stale-container`
 
-Tests that Nextcloud is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+Tests that Nextcloud is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway). At the end, it checks that turning automatic app updates off and uninstalling Nextcloud both stop and remove the app update timer.
 
 ### `default-valkey`
 

@@ -179,14 +179,7 @@
 
 - name: Run if auto update for Nextcloud apps is not enabled
   when: "not nextcloud_app_autoupdate_enabled | bool"
-  block:
-    - name: Ensure Nextcloud systemd app update services do not exist
-      ansible.builtin.file:
-        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ nextcloud_identifier }}-{{ item }}"
-        state: absent
-      with_items:
-        - app-update.service
-        - app-update.timer
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/uninstall_app_update.yml"
 
 - name: Notify to run the task for Nextcloud configurations adjustment
   ansible.builtin.set_fact:

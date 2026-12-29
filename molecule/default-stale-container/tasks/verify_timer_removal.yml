@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 spatterlight
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Run the role with automatic app updates enabled
+  ansible.builtin.include_role:
+    name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+  vars:
+    nextcloud_app_autoupdate_enabled: true
+
+- name: Ensure the Nextcloud app update timer is started
+  ansible.builtin.systemd_service:
+    name: nextcloud-app-update.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Run the role again without automatic app updates, with Nextcloud {{ 'enabled' if nextcloud_remains_enabled else 'disabled' }}
+  ansible.builtin.include_role:
+    name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+  vars:
+    nextcloud_enabled: "{{ nextcloud_remains_enabled }}"
+
+- name: Read the state of the Nextcloud app update timer
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - show
+      - --property=ActiveState
+      - --value
+      - nextcloud-app-update.timer
+  register: nextcloud_app_update_timer_state
+  changed_when: false
+
+- name: Look for files of the Nextcloud app update timer
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ item }}"
+  register: nextcloud_app_update_timer_files
+  loop:
+    - nextcloud-app-update.service
+    - nextcloud-app-update.timer
+    - timers.target.wants/nextcloud-app-update.timer
+
+- name: Assert the Nextcloud app update timer is stopped and removed
+  ansible.builtin.assert:
+    that:
+      - nextcloud_app_update_timer_state.stdout == 'inactive'
+      - nextcloud_app_update_timer_files.results | map(attribute='stat.exists') | select | list | length == 0
+    fail_msg: >-
+      nextcloud-app-update.timer is {{ nextcloud_app_update_timer_state.stdout }}, and these files exist:
+      {{ nextcloud_app_update_timer_files.results | selectattr('stat.exists') | map(attribute='item') | join(', ') }}
+    success_msg: "nextcloud-app-update.timer is stopped, and its files are gone"

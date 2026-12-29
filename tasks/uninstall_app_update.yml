@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2023 - 2024 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2025 Suguru Hirahara
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Check existence of Nextcloud app update systemd service
+  ansible.builtin.stat:
+    path: "{{ devture_systemd_docker_base_systemd_path }}/{{ nextcloud_identifier }}-app-update.service"
+  register: nextcloud_app_update_service_stat
+
+- name: Uninstall Nextcloud app update systemd services and files
+  when: nextcloud_app_update_service_stat.stat.exists | bool
+  block:
+    - name: Ensure Nextcloud app update systemd services are stopped
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: stopped
+        enabled: false
+        daemon_reload: true
+      with_items:
+        - "{{ nextcloud_identifier }}-app-update.timer"
+        - "{{ nextcloud_identifier }}-app-update.service"
+
+    - name: Ensure Nextcloud app update systemd services do not exist
+      ansible.builtin.file:
+        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ item }}"
+        state: absent
+      with_items:
+        - "{{ nextcloud_identifier }}-app-update.timer"
+        - "{{ nextcloud_identifier }}-app-update.service"

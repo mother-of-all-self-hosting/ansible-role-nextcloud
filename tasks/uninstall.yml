@@ -13,18 +13,15 @@
   when: nextcloud_service_stat.stat.exists | bool
   block:
     - name: Ensure Nextcloud systemd services are stopped
-      when: item.when | bool
       ansible.builtin.service:
-        name: "{{ nextcloud_identifier }}-{{ item.service }}"
+        name: "{{ nextcloud_identifier }}-{{ item }}"
         state: stopped
         enabled: false
         daemon_reload: true
       with_items:
-        - { "service": server.service, "when": true }
-        - { "service": cron.service, "when": true }
-        - { "service": cron.timer, "when": true }
-        - { "service": app-update.service, "when": "{{ nextcloud_app_autoupdate_enabled }}" }
-        - { "service": app-update.timer, "when": "{{ nextcloud_app_autoupdate_enabled }}" }
+        - server.service
+        - cron.service
+        - cron.timer
 
     - name: Ensure Nextcloud systemd services do not exist
       ansible.builtin.file:
@@ -34,8 +31,9 @@
         - server.service
         - cron.service
         - cron.timer
-        - app-update.service
-        - app-update.timer
+
+    - name: Uninstall Nextcloud app update systemd services
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/uninstall_app_update.yml"
 
     - name: Ensure Nextcloud support files do not exist
       ansible.builtin.file:
